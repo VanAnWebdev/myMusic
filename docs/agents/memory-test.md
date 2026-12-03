@@ -15,6 +15,7 @@ Chưa có kết quả đo thực tế. Không dùng con số 40–120 MB trong t
 Script cộng cả cây tiến trình, ghi Private Bytes và Working Set. Working Set tổng có thể đếm
 trùng trang dùng chung; không coi nó là bộ nhớ độc quyền. `K32EmptyWorkingSet` có thể giảm
 Working Set mà Private Bytes không giảm tương ứng. Không cộng thêm RSS của Gradle vào app.
+Các cột `MB` trong CSV dùng đơn vị `1MB` của PowerShell, tức MiB (1.048.576 byte).
 
 File CSV nằm trong `memory-results/` (không commit kết quả cá nhân). Với WebView2 tách nhóm
 trong Task Manager, cần xác nhận cây tiến trình bao phủ đủ các tiến trình của app.

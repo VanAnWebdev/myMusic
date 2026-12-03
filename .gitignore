@@ -53,3 +53,4 @@ bao.keystore
 *.jks
 *.keystore
 /memory-results/
+/experiments/rust-lite/target/
