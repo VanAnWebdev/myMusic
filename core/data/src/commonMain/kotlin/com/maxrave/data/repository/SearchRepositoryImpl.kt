@@ -19,6 +19,7 @@ import com.maxrave.domain.repository.SearchRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.kotlinytmusicscraper.YouTube
 import com.maxrave.logger.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -115,6 +116,18 @@ internal class SearchRepositoryImpl(
                         emit(Resource.Error<ArrayList<VideosResult>>(e.message.toString()))
                     }
             }
+        }.flowOn(Dispatchers.IO)
+
+    override fun getSearchDataYouTube(query: String): Flow<Resource<ArrayList<VideosResult>>> =
+        flow {
+            val result: Resource<ArrayList<VideosResult>> = try {
+                Resource.Success(ArrayList(youTube.searchYouTube(query)))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Resource.Error<ArrayList<VideosResult>>(e.message.orEmpty())
+            }
+            emit(result)
         }.flowOn(Dispatchers.IO)
 
     override fun getSearchDataPodcast(query: String): Flow<Resource<ArrayList<PlaylistsResult>>> =

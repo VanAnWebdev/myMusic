@@ -276,6 +276,9 @@ class YouTube {
      * @param filter the search filter (see in [SearchFilter])
      * @return a [Result]<[SearchResult]> object
      */
+    suspend fun searchYouTube(query: String) =
+        parseYouTubeVideos(ytMusic.searchYouTube(query).bodyAsText())
+
     suspend fun search(
         query: String,
         filter: SearchFilter,

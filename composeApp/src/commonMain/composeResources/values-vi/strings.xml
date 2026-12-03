@@ -1217,4 +1217,5 @@
     <string name="queue_clear_confirm">Xóa các bài chờ phát? Bài hiện tại vẫn tiếp tục phát.</string>
     <string name="queue_undo">Hoàn tác xóa khỏi hàng đợi</string>
     <string name="queue_undo_unavailable">Hàng đợi đã thay đổi, không thể hoàn tác.</string>
+    <string name="youtube_search">YouTube</string>
 </resources>

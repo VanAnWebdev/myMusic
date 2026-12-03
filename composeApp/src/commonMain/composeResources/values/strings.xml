@@ -1340,4 +1340,5 @@
     <string name="queue_clear_confirm">Remove upcoming tracks? The current track will keep playing.</string>
     <string name="queue_undo">Undo queue removal</string>
     <string name="queue_undo_unavailable">The queue changed. Undo is no longer available.</string>
+    <string name="youtube_search">YouTube</string>
 </resources>

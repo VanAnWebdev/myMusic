@@ -173,4 +173,19 @@ class QueueRemovalUndoTest {
             assertEquals(listOf("a"), q.timeline().map { it.mediaId })
         }
     }
+
+    @Test
+    fun aTemporaryPlayerRefusalKeepsUndoForRetry() = runBlocking {
+        withContext(Dispatchers.Main) {
+            val q = Queue(listOf("a", "b"))
+            QueueRemovalUndo.remove(q.handler, listOf(1))
+            awaitEdit()
+            q.beforeRestore = { q.state.value = q.state.value.copy(queueState = QueueData.StateSource.STATE_INITIALIZING) }
+            assertFalse(QueueRemovalUndo.undo(q.handler))
+            assertNotNull(QueueRemovalUndo.pending)
+            q.beforeRestore = null
+            q.state.value = q.state.value.copy(queueState = QueueData.StateSource.STATE_INITIALIZED)
+            assertTrue(QueueRemovalUndo.undo(q.handler))
+        }
+    }
 }

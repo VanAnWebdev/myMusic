@@ -322,6 +322,7 @@ fun SearchScreen(
             SearchType.ARTISTS -> searchViewModel.searchArtists(historyItem)
             SearchType.PLAYLISTS -> searchViewModel.searchPlaylists(historyItem)
             SearchType.PODCASTS -> searchViewModel.searchPodcast(historyItem)
+            SearchType.YOUTUBE -> searchViewModel.searchYouTube(historyItem)
         }
     }
 
@@ -450,6 +451,7 @@ fun SearchScreen(
                     SearchType.ARTISTS -> searchViewModel.searchArtists(query)
                     SearchType.PLAYLISTS -> searchViewModel.searchPlaylists(query)
                     SearchType.PODCASTS -> searchViewModel.searchPodcast(query)
+                    SearchType.YOUTUBE -> searchViewModel.searchYouTube(query)
                 }
             },
             onDismiss = { showRecognition = false },
@@ -538,6 +540,7 @@ fun SearchScreen(
                                                     SearchType.ARTISTS -> searchViewModel.searchArtists(suggestion)
                                                     SearchType.PLAYLISTS -> searchViewModel.searchPlaylists(suggestion)
                                                     SearchType.PODCASTS -> searchViewModel.searchPodcast(suggestion)
+                                                    SearchType.YOUTUBE -> searchViewModel.searchYouTube(suggestion)
                                                 }
                                             },
                                         ).padding(horizontal = 12.dp, vertical = 2.dp)
@@ -622,6 +625,7 @@ fun SearchScreen(
                                                     SearchType.ARTISTS -> searchViewModel.searchArtists(historyItem)
                                                     SearchType.PLAYLISTS -> searchViewModel.searchPlaylists(historyItem)
                                                     SearchType.PODCASTS -> searchViewModel.searchPodcast(historyItem)
+                                                    SearchType.YOUTUBE -> searchViewModel.searchYouTube(historyItem)
                                                 }
                                             }.padding(horizontal = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -826,6 +830,7 @@ fun SearchScreen(
                                         SearchType.ARTISTS -> searchViewModel.searchArtists(query)
                                         SearchType.PLAYLISTS -> searchViewModel.searchPlaylists(query)
                                         SearchType.PODCASTS -> searchViewModel.searchPodcast(query)
+                                        SearchType.YOUTUBE -> searchViewModel.searchYouTube(query)
                                     }
                                 }
                             },
@@ -876,6 +881,7 @@ fun SearchScreen(
                                                     SearchType.ARTISTS -> searchScreenState.searchArtistsResult
                                                     SearchType.PLAYLISTS -> searchScreenState.searchPlaylistsResult
                                                     SearchType.PODCASTS -> searchScreenState.searchPodcastsResult
+                                                    SearchType.YOUTUBE -> searchScreenState.searchYouTubeResult
                                                 }
 
                                             Crossfade(targetState = currentResults.isNotEmpty()) {
@@ -1062,6 +1068,7 @@ fun SearchScreen(
                                                             SearchType.ARTISTS -> searchViewModel.searchArtists(searchText)
                                                             SearchType.PLAYLISTS -> searchViewModel.searchPlaylists(searchText)
                                                             SearchType.PODCASTS -> searchViewModel.searchPodcast(searchText)
+                                                            SearchType.YOUTUBE -> searchViewModel.searchYouTube(searchText)
                                                         }
                                                     }
                                                 }) {
@@ -1130,6 +1137,7 @@ fun SearchScreen(
                                 searchScreenState.searchSongsResult.mapNotNull {
                                     (it as? SongsResult)?.videoId ?: (it as? VideosResult)?.videoId
                                 }
+                            SearchType.YOUTUBE -> searchScreenState.searchYouTubeResult.map { it.videoId }
                             else -> emptyList()
                         }
                     selectionState.toggleSelectAll(visible)
@@ -1169,6 +1177,7 @@ fun SearchScreen(
                                 SearchType.ARTISTS -> searchViewModel.searchArtists(query)
                                 SearchType.PLAYLISTS -> searchViewModel.searchPlaylists(query)
                                 SearchType.PODCASTS -> searchViewModel.searchPodcast(query)
+                                SearchType.YOUTUBE -> searchViewModel.searchYouTube(query)
                             }
                         }
                     },
@@ -1291,6 +1300,17 @@ fun SearchScreen(
                                 backdrop = chipBackdrop,
                             ) {
                                 searchViewModel.setSearchType(id)
+                                val query = searchText.trim()
+                                if (isSearchSubmitted && query.isNotEmpty()) {
+                                    when (id) {
+                                        SearchType.SONGS -> searchViewModel.searchSongs(query)
+                                        SearchType.YOUTUBE -> searchViewModel.searchYouTube(query)
+                                        SearchType.ALBUMS -> searchViewModel.searchAlbums(query)
+                                        SearchType.ARTISTS -> searchViewModel.searchArtists(query)
+                                        SearchType.PLAYLISTS -> searchViewModel.searchPlaylists(query)
+                                        SearchType.PODCASTS -> searchViewModel.searchPodcast(query)
+                                    }
+                                }
                             }
                             Spacer(modifier = Modifier.width(4.dp))
                         }

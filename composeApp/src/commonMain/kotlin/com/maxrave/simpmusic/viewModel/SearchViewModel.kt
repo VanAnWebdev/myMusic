@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -36,6 +37,7 @@ import simpmusic.composeapp.generated.resources.albums
 import simpmusic.composeapp.generated.resources.artists
 import simpmusic.composeapp.generated.resources.playlists
 import simpmusic.composeapp.generated.resources.podcasts
+import simpmusic.composeapp.generated.resources.youtube_search
 import simpmusic.composeapp.generated.resources.songs
 
 // State cho tìm kiếm
@@ -43,6 +45,7 @@ data class SearchScreenState(
     val searchType: SearchType = SearchType.SONGS,
     // Songs and videos in one list, best match first: see [mergeByMatch].
     val searchSongsResult: List<SearchResultType> = emptyList(),
+    val searchYouTubeResult: List<VideosResult> = emptyList(),
     val searchAlbumsResult: List<AlbumsResult> = emptyList(),
     val searchArtistsResult: List<ArtistsResult> = emptyList(),
     val searchPlaylistsResult: List<PlaylistsResult> = emptyList(),
@@ -54,6 +57,7 @@ data class SearchScreenState(
 // Loại tìm kiếm
 enum class SearchType {
     SONGS,
+    YOUTUBE,
     ARTISTS,
     ALBUMS,
     PLAYLISTS,
@@ -62,6 +66,7 @@ enum class SearchType {
 
 fun SearchType.toStringRes(): StringResource =
     when (this) {
+        SearchType.YOUTUBE -> Res.string.youtube_search
         SearchType.SONGS -> Res.string.songs
         SearchType.ALBUMS -> Res.string.albums
         SearchType.ARTISTS -> Res.string.artists
@@ -203,9 +208,12 @@ class SearchViewModel(
      * and YouTube's Songs filter never shows it. Both filters are asked and the results merged by
      * how well they match the query.
      */
+    private var searchJob: Job? = null
+
     fun searchSongs(query: String) {
+        searchJob?.cancel()
         _searchScreenUIState.value = SearchScreenUIState.Loading
-        viewModelScope.launch {
+        searchJob = viewModelScope.launch {
             val songs = async { searchRepository.getSearchDataSong(query).first() }
             val videos = async { searchRepository.getSearchDataVideo(query).first() }
             val songResult = songs.await()
@@ -249,8 +257,9 @@ class SearchViewModel(
     }
 
     fun searchAlbums(query: String) {
+        searchJob?.cancel()
         _searchScreenUIState.value = SearchScreenUIState.Loading
-        viewModelScope.launch {
+        searchJob = viewModelScope.launch {
             searchRepository.getSearchDataAlbum(query).collect { values ->
                 when (values) {
                     is Resource.Success -> {
@@ -274,8 +283,9 @@ class SearchViewModel(
     }
 
     fun searchPodcast(query: String) {
+        searchJob?.cancel()
         _searchScreenUIState.value = SearchScreenUIState.Loading
-        viewModelScope.launch {
+        searchJob = viewModelScope.launch {
             searchRepository.getSearchDataPodcast(query).collect { values ->
                 when (values) {
                     is Resource.Success -> {
@@ -299,8 +309,9 @@ class SearchViewModel(
     }
 
     fun searchArtists(query: String) {
+        searchJob?.cancel()
         _searchScreenUIState.value = SearchScreenUIState.Loading
-        viewModelScope.launch {
+        searchJob = viewModelScope.launch {
             searchRepository.getSearchDataArtist(query).collect { values ->
                 when (values) {
                     is Resource.Success -> {
@@ -325,8 +336,9 @@ class SearchViewModel(
 
     /** YouTube's own (featured) playlists first, then community ones. */
     fun searchPlaylists(query: String) {
+        searchJob?.cancel()
         _searchScreenUIState.value = SearchScreenUIState.Loading
-        viewModelScope.launch {
+        searchJob = viewModelScope.launch {
             val featured = async { searchRepository.getSearchDataFeaturedPlaylist(query).first() }
             val community = async { searchRepository.getSearchDataPlaylist(query).first() }
             val featuredResult = featured.await()
@@ -346,7 +358,25 @@ class SearchViewModel(
         }
     }
 
+    fun searchYouTube(query: String) {
+        searchJob?.cancel()
+        _searchScreenState.update { it.copy(searchType = SearchType.YOUTUBE, searchYouTubeResult = emptyList()) }
+        _searchScreenUIState.value = SearchScreenUIState.Loading
+        searchJob = viewModelScope.launch {
+            searchRepository.getSearchDataYouTube(query).collect { result ->
+                when (result) {
+                    is Resource.Success -> {
+                        _searchScreenState.update { it.copy(searchYouTubeResult = result.data.orEmpty()) }
+                        _searchScreenUIState.value = SearchScreenUIState.Success
+                    }
+                    is Resource.Error -> _searchScreenUIState.value = SearchScreenUIState.Error
+                }
+            }
+        }
+    }
+
     fun setSearchType(searchType: SearchType) {
+        searchJob?.cancel()
         _searchScreenState.update { state ->
             state.copy(searchType = searchType)
         }

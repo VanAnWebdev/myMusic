@@ -107,7 +107,9 @@ internal object QueueRemovalUndo {
                     completed.complete(success)
                 },
             )
-            return kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { completed.await() }
+            val success = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { completed.await() }
+            if (!success && handler.queueData.value?.data == data) pending = saved
+            return success
         } finally { editing = false }
     }
 }
@@ -119,6 +121,7 @@ internal fun QueueTools(
     playlists: LocalPlaylistRepository = koinInject(),
 ) {
     val queue by handler.queueData.collectAsState()
+    val controls by handler.controlState.collectAsState()
     val current by handler.currentSongIndex.collectAsState()
     val scope = rememberCoroutineScope()
     var saveTracks by remember { mutableStateOf<List<Track>?>(null) }
@@ -127,7 +130,7 @@ internal fun QueueTools(
     var confirmClear by remember { mutableStateOf(false) }
     val tracks = queue?.data?.listTracks.orEmpty()
     val index = if (current >= 0) handler.currentOrderIndex() else -1
-    val busy = queue?.queueState == QueueData.StateSource.STATE_INITIALIZING || QueueRemovalUndo.editing
+    val busy = queue?.queueState == QueueData.StateSource.STATE_INITIALIZING || controls.isCrossfading || QueueRemovalUndo.editing
     FlowRow {
         TextButton(enabled = tracks.isNotEmpty() && !saving, onClick = { saveTracks = tracks.toList(); title = "" }) {
             Text(stringResource(Res.string.queue_save_playlist))

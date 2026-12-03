@@ -227,6 +227,7 @@ class Ytmusic {
         setLogin: Boolean = false,
         isUsingReferer: Boolean = true,
         customCookie: String? = null,
+        origin: String = "https://music.youtube.com",
     ) {
         contentType(ContentType.Application.Json)
         headers {
@@ -237,7 +238,7 @@ class Ytmusic {
             pageId?.let {
                 append("X-Goog-Pageid", it)
             }
-            append("x-origin", "https://music.youtube.com")
+            append("x-origin", origin)
             if (client.referer != null && isUsingReferer) {
                 append("Referer", client.referer)
             }
@@ -248,7 +249,7 @@ class Ytmusic {
                     sapisidAuthorization(
                         parseCookieString(cookie),
                         now().toInstant(TimeZone.currentSystemDefault()).epochSeconds,
-                        "https://music.youtube.com",
+                        origin,
                     )?.let { append("Authorization", it) }
                 }
             }
@@ -289,6 +290,14 @@ class Ytmusic {
         parameter("continuation", continuation)
         parameter("ctoken", continuation)
     }
+
+    suspend fun searchYouTube(query: String) =
+        httpClient.post("https://www.youtube.com/youtubei/v1/search") {
+            val client = YouTubeClient.WEB
+            ytClient(client, setLogin = true, isUsingReferer = false, origin = "https://www.youtube.com")
+            header("Referer", "https://www.youtube.com/")
+            setBody(SearchBody(context = client.toContext(locale, visitorData), query = query, params = "EgIQAQ%3D%3D"))
+        }
 
     suspend fun returnYouTubeDislike(videoId: String) =
         httpClient.get("https://returnyoutubedislikeapi.com/Votes?videoId=$videoId") {
