@@ -1,5 +1,22 @@
 # 04 — Open bugs
 
+## Investigation update — 2026-11-30
+
+On branch `codex/desktop-utilities` (not main), code inspection and regression checks found:
+
+- SAPISIDHASH incorrectly divided an already-second timestamp by 1000.
+- Authorization required both SAPISID cookie variants instead of accepting either valid one.
+- Cookie parsing split on every `=` and assumed a space after each `;`, corrupting some headers.
+- Lyrics request cancellation was logged as a service error rather than propagated.
+
+These defects are fixed in the branch. The owner's 403 failure is **not yet confirmed resolved**
+against a live signed-in Windows session. The supplied cancellation log alone is not a playback
+failure. Player resolution failures now retain the initial client status/reason for diagnosis.
+
+The Netscape-file hypothesis below is not the whole authentication path: Ytmusic.cookie also
+forwards the pasted header directly to Extractor.logIn / ServiceList.YouTube.tokens. Do not
+claim the empty Netscape file alone explains the playback failure without tracing the consumer.
+
 ## A. Playback fails on the owner's Windows laptop (highest priority)
 
 Log (owner's machine, 2026-11-26):

@@ -1329,4 +1329,15 @@
     <string name="browser_login_refresh">Refresh browser profiles</string>
     <string name="soundcloud_play_count_info">%1$s - song info</string>
     <string name="top_search_placeholder">What do you want to play?</string>
+    <string name="search_history_remove">Remove from search history</string>
+    <string name="search_recently_played">Recently played</string>
+    <string name="tray_play">Play</string>
+    <string name="tray_pause">Pause</string>
+    <string name="tray_previous">Previous track</string>
+    <string name="tray_next">Next track</string>
+    <string name="queue_save_playlist">Save queue as playlist</string>
+    <string name="queue_clear_upcoming">Clear upcoming tracks</string>
+    <string name="queue_clear_confirm">Remove upcoming tracks? The current track will keep playing.</string>
+    <string name="queue_undo">Undo queue removal</string>
+    <string name="queue_undo_unavailable">The queue changed. Undo is no longer available.</string>
 </resources>

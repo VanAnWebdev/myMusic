@@ -1650,7 +1650,12 @@ class YouTube {
             } else {
                 Logger.d(TAG, "YouTube Player no URL found")
             }
-            if (decodedSigResponse == null) throw RuntimeException("No URL found")
+            if (decodedSigResponse == null) {
+                throw RuntimeException(
+                    "No playable URL: WEB_REMIX status=${tempRes.playabilityStatus.status}, " +
+                        "reason=${tempRes.playabilityStatus.reason ?: "none"}",
+                )
+            }
             val firstThumb =
                 decodedSigResponse.videoDetails
                     ?.thumbnail

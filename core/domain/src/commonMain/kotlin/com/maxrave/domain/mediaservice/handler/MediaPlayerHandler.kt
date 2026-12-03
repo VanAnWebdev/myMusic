@@ -83,9 +83,13 @@ interface MediaPlayerHandler {
 
     fun loadMore()
 
+    fun setAutomaticQueueExtensionEnabled(enabled: Boolean)
+
     fun getRelated(videoId: String)
 
     fun setQueueData(queueData: QueueData.Data)
+
+    fun compareAndSetQueueData(expected: QueueData.Data, updated: QueueData.Data): Boolean
 
     fun getCurrentMediaItem(): GenericMediaItem?
 

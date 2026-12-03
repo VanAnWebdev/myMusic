@@ -1213,6 +1213,7 @@ fun QueueBottomSheet(
                     }
                 }
                 Spacer(modifier = Modifier.height(10.dp))
+                QueueTools(handler = musicServiceHandler)
                 val queueRowKeys =
                     remember(queue) {
                         val seen = HashMap<String, Int>(queue.size)
@@ -1367,7 +1368,7 @@ private fun QueueItemActions(
                 ?.listTracks
                 ?.getOrNull(index)
                 ?.videoId == position.videoId
-        if (stillThere) coroutineScope.launch { action() }
+        if (stillThere) coroutineScope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { action() }
         onDone()
     }
     if (index > 0) {
@@ -1387,7 +1388,7 @@ private fun QueueItemActions(
         }
     }
     ActionButton(icon = SimpIcons.Delete, text = Res.string.delete_from_queue) {
-        act { musicServiceHandler.removeMediaItem(index) }
+        act { QueueRemovalUndo.remove(musicServiceHandler, listOf(index)) }
     }
 }
 

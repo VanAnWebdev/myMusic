@@ -49,6 +49,7 @@ import com.maxrave.simpmusic.utils.ComposeResUtils
 import com.maxrave.simpmusic.utils.MemoryTrimmer
 import com.maxrave.simpmusic.utils.NetworkFirstInterceptor
 import com.maxrave.simpmusic.utils.VersionManager
+import com.maxrave.simpmusic.viewModel.UIEvent
 import com.maxrave.simpmusic.viewModel.SharedViewModel
 import com.maxrave.simpmusic.viewModel.changeLanguageNative
 import dev.nucleusframework.composenativetray.tray.api.Tray
@@ -84,6 +85,10 @@ import org.koin.java.KoinJavaComponent.inject
 import org.koin.mp.KoinPlatform.getKoin
 import org.simpmusic.lastfm.configLastfm
 import simpmusic.composeapp.generated.resources.Res
+import simpmusic.composeapp.generated.resources.tray_play
+import simpmusic.composeapp.generated.resources.tray_pause
+import simpmusic.composeapp.generated.resources.tray_previous
+import simpmusic.composeapp.generated.resources.tray_next
 import simpmusic.composeapp.generated.resources.app_name
 import simpmusic.composeapp.generated.resources.circle_app_icon
 import simpmusic.composeapp.generated.resources.close_miniplayer
@@ -342,6 +347,10 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
         val nowPlayingTitle = nowPlayingData.nowPlayingTitle
         val nowPlayingArtist = nowPlayingData.artistName
         val hasTrack = nowPlayingTitle.isNotBlank()
+        val trayControls by mediaPlayerHandler.controlState.collectAsState()
+        val trayPlayLabel = stringResource(if (trayControls.isPlaying) Res.string.tray_pause else Res.string.tray_play)
+        val trayPreviousLabel = stringResource(Res.string.tray_previous)
+        val trayNextLabel = stringResource(Res.string.tray_next)
         // Tray menus are narrow, so long titles would stretch the popup.
         val trayLabel: (String) -> String = { if (it.length > 40) it.take(39).trimEnd() + "…" else it }
         Tray(
@@ -365,6 +374,14 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
                 }
                 Divider()
             }
+            Item(trayPreviousLabel, isEnabled = hasTrack && trayControls.isPreviousAvailable) {
+                sharedViewModel.onUIEvent(UIEvent.Previous)
+            }
+            Item(trayPlayLabel, isEnabled = hasTrack) { sharedViewModel.onUIEvent(UIEvent.PlayPause) }
+            Item(trayNextLabel, isEnabled = hasTrack && trayControls.isNextAvailable) {
+                sharedViewModel.onUIEvent(UIEvent.Next)
+            }
+            Divider()
             if (!isVisible) {
                 Item(openAppString) {
                     DesktopRestoreSignal.request()

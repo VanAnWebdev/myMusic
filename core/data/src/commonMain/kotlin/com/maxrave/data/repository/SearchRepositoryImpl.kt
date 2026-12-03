@@ -30,9 +30,7 @@ internal class SearchRepositoryImpl(
     private val youTube: YouTube,
 ) : SearchRepository {
     override fun getSearchHistory(): Flow<List<SearchHistory>> =
-        flow {
-            emit(localDataSource.getSearchHistory())
-        }.flowOn(Dispatchers.IO)
+        localDataSource.getSearchHistory().flowOn(Dispatchers.IO)
 
     override fun insertSearchHistory(searchHistory: SearchHistory): Flow<Long> =
         flow {
@@ -43,6 +41,9 @@ internal class SearchRepositoryImpl(
         withContext(Dispatchers.IO) {
             localDataSource.deleteSearchHistory()
         }
+
+    override suspend fun deleteSearchHistoryItem(query: String) =
+        withContext(Dispatchers.IO) { localDataSource.deleteSearchHistoryItem(query) }
 
     override fun getSearchDataSong(query: String): Flow<Resource<ArrayList<SongsResult>>> =
         flow {

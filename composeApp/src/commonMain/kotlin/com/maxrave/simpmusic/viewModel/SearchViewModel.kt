@@ -20,7 +20,6 @@ import com.maxrave.domain.utils.toQueryList
 import com.maxrave.logger.LogLevel
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -165,7 +164,7 @@ class SearchViewModel(
         viewModelScope.launch {
             searchRepository.getSearchHistory().collect { values ->
                 if (values.isNotEmpty()) {
-                    values.toQueryList().reversed().let { list ->
+                    values.toQueryList().let { list ->
                         _searchHistory.value = list
                         log("Search history updated: $list")
                     }
@@ -178,10 +177,11 @@ class SearchViewModel(
     }
 
     fun insertSearchHistory(query: String) {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return
         viewModelScope.launch {
-            searchRepository.insertSearchHistory(SearchHistory(query = query)).collectLatest {
+            searchRepository.insertSearchHistory(SearchHistory(query = trimmed)).collectLatest {
                 Logger.d(tag, "Inserted search history: $query, $it")
-                getSearchHistory()
             }
         }
     }
@@ -189,8 +189,12 @@ class SearchViewModel(
     fun deleteSearchHistory() {
         viewModelScope.launch {
             searchRepository.deleteSearchHistory()
-            delay(1000)
-            getSearchHistory()
+        }
+    }
+
+    fun deleteSearchHistoryItem(query: String) {
+        viewModelScope.launch {
+            searchRepository.deleteSearchHistoryItem(query)
         }
     }
 

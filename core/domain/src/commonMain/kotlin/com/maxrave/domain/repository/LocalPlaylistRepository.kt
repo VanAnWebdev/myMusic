@@ -118,6 +118,8 @@ interface LocalPlaylistRepository {
 
     suspend fun getListTrackVideoId(id: Long): List<String>
 
+    suspend fun saveQueueAsPlaylist(title: String, tracks: List<Track>): Long
+
     fun insertLocalPlaylist(
         localPlaylist: LocalPlaylistEntity,
         successMessage: String,

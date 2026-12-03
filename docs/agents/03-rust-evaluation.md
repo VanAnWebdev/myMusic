@@ -1,5 +1,10 @@
 # 03 — Rust: should the desktop app be rewritten?
 
+> Correction (2026-11-30): the RAM ranges below were estimates, not measurements of this app.
+> Treat them as hypotheses/targets. Tauri includes WebView2 processes on Windows; sum the whole
+> process tree and record both Private Bytes and Working Set. See `memory-test.md`.
+> A small libmpv-only Rust spike does not establish the memory usage of a complete Rust UI.
+
 **Tóm tắt:** Viết lại bằng Rust giảm RAM rất mạnh (còn ~40–120 MB thay vì ~400 MB), nhưng là làm
 lại một app mới từ đầu. Đề xuất: giữ app Kotlin hiện tại cho Android, làm **bản desktop "Lite"
 bằng Rust** song song, dùng chung server đồng bộ, làm dần theo từng mốc.

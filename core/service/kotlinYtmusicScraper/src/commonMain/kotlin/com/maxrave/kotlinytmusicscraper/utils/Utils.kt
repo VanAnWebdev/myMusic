@@ -13,12 +13,20 @@ fun sha1(str: String): String = MessageDigest.getInstance("SHA-1").digest(str.to
 
 fun parseCookieString(cookie: String): Map<String, String> =
     cookie
-        .split("; ")
-        .filter { it.isNotEmpty() }
-        .associate {
-            val (key, value) = it.split("=")
-            key to value
-        }
+        .split(';')
+        .mapNotNull {
+            val part = it.trim()
+            val separator = part.indexOf('=')
+            if (separator <= 0 || part.any { char -> char == '\r' || char == '\n' || char == '\t' }) null
+            else part.substring(0, separator).trim() to part.substring(separator + 1)
+        }.toMap()
+
+internal fun sapisidAuthorization(cookies: Map<String, String>, epochSeconds: Long, origin: String): String? {
+    val sapisid = cookies["SAPISID"]?.takeIf { it.isNotBlank() }
+        ?: cookies["__Secure-3PAPISID"]?.takeIf { it.isNotBlank() }
+        ?: return null
+    return "SAPISIDHASH ${epochSeconds}_${sha1("$epochSeconds $sapisid $origin")}"
+}
 
 fun String.parseTime(): Int? {
     try {

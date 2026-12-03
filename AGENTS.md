@@ -2,6 +2,7 @@
 
 Read this first. Then read `docs/agents/00-context.md` (project history and decisions) and the task
 file you were given in `docs/agents/`.
+Read `docs/agents/implementation-status.md` for the current branch, completed work and verification limits.
 
 ## Who you work for
 

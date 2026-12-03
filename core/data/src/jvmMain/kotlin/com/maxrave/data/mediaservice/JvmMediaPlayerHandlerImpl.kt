@@ -79,6 +79,7 @@ import com.maxrave.domain.utils.toSongEntity
 import com.maxrave.domain.utils.toTrack
 import com.maxrave.logger.Logger
 import com.my.kizzy.DiscordRPC
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -1491,9 +1492,9 @@ class JvmMediaPlayerHandlerImpl(
 
     override fun currentOrderIndex(): Int =
         if (player.shuffleModeEnabled) {
-            queueData.value.data.listTracks.indexOfLast {
-                it.videoId == player.currentMediaItem?.mediaId
-            }
+            (0 until player.mediaItemCount).firstOrNull {
+                player.getUnshuffledIndex(it) == player.currentMediaItemIndex
+            } ?: -1
         } else {
             currentSongIndex()
         }
@@ -1560,7 +1561,16 @@ class JvmMediaPlayerHandlerImpl(
         }
     }
 
+    private var automaticQueueExtensionEnabled = true
+    private var queueExtensionJob: kotlinx.coroutines.Job? = null
+
+    override fun setAutomaticQueueExtensionEnabled(enabled: Boolean) {
+        automaticQueueExtensionEnabled = enabled
+        if (!enabled) queueExtensionJob?.cancel()
+    }
+
     override fun loadMore() {
+        if (!automaticQueueExtensionEnabled) return
         if (queueData.value.queueState == QueueData.StateSource.STATE_INITIALIZING) return
         // Separate local and remote data
         // Local Add Prefix to PlaylistID to differentiate between local and remote
@@ -1571,7 +1581,8 @@ class JvmMediaPlayerHandlerImpl(
         Logger.w("Check loadMore", continuation.toString())
         if (continuation != null) {
             if (playlistId.startsWith(LOCAL_PLAYLIST_ID)) {
-                coroutineScope.launch {
+                queueExtensionJob?.cancel()
+                queueExtensionJob = coroutineScope.launch {
                     _queueData.update {
                         it.copy(
                             queueState = QueueData.StateSource.STATE_INITIALIZING,
@@ -1600,6 +1611,7 @@ class JvmMediaPlayerHandlerImpl(
                                 songRepository.getSongsByListVideoId(pair.map { it.songId }).lastOrNull()?.let { songs ->
                                     if (songs.isNotEmpty()) {
                                         delay(300)
+                                        kotlin.coroutines.coroutineContext.ensureActive()
                                         loadMoreCatalog(songs.toArrayListTrack())
                                         offset++
                                         _queueData.update {
@@ -1664,6 +1676,7 @@ class JvmMediaPlayerHandlerImpl(
                                         songRepository.getSongsByListVideoId(pair.map { it.songId }).single().let { songs ->
                                             if (songs.isNotEmpty()) {
                                                 delay(300)
+                                                kotlin.coroutines.coroutineContext.ensureActive()
                                                 loadMoreCatalog(songs.toArrayListTrack())
                                                 _queueData.update {
                                                     it.copy(
@@ -1716,6 +1729,7 @@ class JvmMediaPlayerHandlerImpl(
                                         songRepository.getSongsByListVideoId(pair.map { it.songId }).single().let { songs ->
                                             if (songs.isNotEmpty()) {
                                                 delay(300)
+                                                kotlin.coroutines.coroutineContext.ensureActive()
                                                 loadMoreCatalog(songs.toArrayListTrack())
                                                 _queueData.update {
                                                     it.copy(
@@ -1747,7 +1761,8 @@ class JvmMediaPlayerHandlerImpl(
                     }
                 }
             } else {
-                coroutineScope.launch {
+                queueExtensionJob?.cancel()
+                queueExtensionJob = coroutineScope.launch {
                     _queueData.update {
                         it.copy(
                             queueState = QueueData.StateSource.STATE_INITIALIZING,
@@ -1761,6 +1776,7 @@ class JvmMediaPlayerHandlerImpl(
                             val list = response?.first
                             if (list != null) {
                                 Logger.d(TAG, "Check loadMore response: ${list.size} tracks")
+                                kotlin.coroutines.coroutineContext.ensureActive()
                                 loadMoreCatalog(list)
                                 _queueData.update {
                                     it.copy(
@@ -1835,11 +1851,15 @@ class JvmMediaPlayerHandlerImpl(
     }
 
     override fun getRelated(videoId: String) {
+        if (!automaticQueueExtensionEnabled) return
         if (queueData.value.queueState == QueueData.StateSource.STATE_INITIALIZING) return
-        coroutineScope.launch {
+        queueExtensionJob?.cancel()
+        queueExtensionJob = coroutineScope.launch {
             songRepository.getRelatedData(videoId).collect { response ->
+                kotlin.coroutines.coroutineContext.ensureActive()
                 when (response) {
                     is Resource.Success -> {
+                        kotlin.coroutines.coroutineContext.ensureActive()
                         loadMoreCatalog(response.data?.first?.toCollection(arrayListOf()) ?: arrayListOf())
                         _queueData.update {
                             it.copy(
@@ -1867,6 +1887,12 @@ class JvmMediaPlayerHandlerImpl(
                 }
             }
         }
+    }
+
+
+    override fun compareAndSetQueueData(expected: QueueData.Data, updated: QueueData.Data): Boolean {
+        val current = _queueData.value
+        return current.queueState != QueueData.StateSource.STATE_INITIALIZING && current.data == expected && _queueData.compareAndSet(current, current.copy(data = updated))
     }
 
     override fun setQueueData(queueData: QueueData.Data) {
@@ -2457,6 +2483,7 @@ class JvmMediaPlayerHandlerImpl(
         type: String,
         index: Int?,
     ) {
+
         val track =
             when (anyTrack) {
                 is Track -> anyTrack
@@ -2467,6 +2494,9 @@ class JvmMediaPlayerHandlerImpl(
             showToast(ToastType.ExplicitContent)
             return
         }
+        queueExtensionJob?.cancel()
+        automaticQueueExtensionEnabled = true
+
         songRepository.insertSong(track.toSongEntity()).singleOrNull()?.let {
             Logger.d(TAG, "Inserted song: ${track.title}")
         }

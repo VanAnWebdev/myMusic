@@ -1206,4 +1206,15 @@
     <string name="add_lyrics_import_failed">Không đọc được tệp này</string>
     <string name="lyrics_fix_removed">Đã gỡ bản sửa đã chia sẻ</string>
     <string name="top_search_placeholder">Bạn muốn nghe gì?</string>
+    <string name="search_history_remove">Xóa khỏi lịch sử tìm kiếm</string>
+    <string name="search_recently_played">Vừa nghe</string>
+    <string name="tray_play">Phát</string>
+    <string name="tray_pause">Tạm dừng</string>
+    <string name="tray_previous">Bài trước</string>
+    <string name="tray_next">Bài tiếp</string>
+    <string name="queue_save_playlist">Lưu hàng đợi thành playlist</string>
+    <string name="queue_clear_upcoming">Xóa các bài chờ phát</string>
+    <string name="queue_clear_confirm">Xóa các bài chờ phát? Bài hiện tại vẫn tiếp tục phát.</string>
+    <string name="queue_undo">Hoàn tác xóa khỏi hàng đợi</string>
+    <string name="queue_undo_unavailable">Hàng đợi đã thay đổi, không thể hoàn tác.</string>
 </resources>

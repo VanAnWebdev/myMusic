@@ -174,6 +174,8 @@ import simpmusic.composeapp.generated.resources.podcasts
 import simpmusic.composeapp.generated.resources.recognize_song
 import simpmusic.composeapp.generated.resources.retry
 import simpmusic.composeapp.generated.resources.recent_searches
+import simpmusic.composeapp.generated.resources.search_history_remove
+import simpmusic.composeapp.generated.resources.search_recently_played
 import simpmusic.composeapp.generated.resources.search_for
 import simpmusic.composeapp.generated.resources.search_for_songs_artists_albums_playlists_and_more
 import simpmusic.composeapp.generated.resources.song
@@ -635,6 +637,9 @@ fun SearchScreen(
                                         style = typo().bodyMedium,
                                     )
                                     Spacer(modifier = Modifier.weight(1f))
+                                    IconButton(onClick = { searchViewModel.deleteSearchHistoryItem(historyItem) }) {
+                                        Icon(SimpIcons.Close, contentDescription = stringResource(Res.string.search_history_remove))
+                                    }
                                     IconButton(
                                         onClick = {
                                             searchText = historyItem
@@ -690,7 +695,7 @@ fun SearchScreen(
                                 Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp)) {
                                     if (recentSongs.isNotEmpty()) {
                                         Text(
-                                            text = stringResource(Res.string.recent_searches),
+                                            text = stringResource(Res.string.search_recently_played),
                                             style = typo().titleMedium,
                                             color = MaterialTheme.colorScheme.onBackground,
                                             modifier = Modifier.padding(bottom = 12.dp),
@@ -718,6 +723,9 @@ fun SearchScreen(
                                             }
                                         }
                                     }
+                                    if (searchHistory.isNotEmpty()) {
+                                        Text(stringResource(Res.string.recent_searches), style = typo().titleMedium)
+                                    }
                                     searchHistory.take(RECENT_SEARCH_COUNT).forEach { historyItem ->
                                         Row(
                                             modifier =
@@ -740,6 +748,9 @@ fun SearchScreen(
                                                 overflow = TextOverflow.Ellipsis,
                                                 modifier = Modifier.weight(1f),
                                             )
+                                            IconButton(onClick = { searchViewModel.deleteSearchHistoryItem(historyItem) }) {
+                                                Icon(SimpIcons.Close, contentDescription = stringResource(Res.string.search_history_remove))
+                                            }
                                             IconButton(
                                                 onClick = {
                                                     searchText = historyItem

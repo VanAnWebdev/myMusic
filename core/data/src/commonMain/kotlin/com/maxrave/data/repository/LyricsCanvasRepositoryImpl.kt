@@ -662,6 +662,7 @@ internal class LyricsCanvasRepositoryImpl(
         what: String,
         error: Throwable,
     ) {
+        if (error is kotlinx.coroutines.CancellationException) throw error
         val message = "$what: ${error.message}"
         if ((error as? SimpMusicLyricsApiException)?.code == 404) {
             Logger.d(simpMusicLyricsTag, message)

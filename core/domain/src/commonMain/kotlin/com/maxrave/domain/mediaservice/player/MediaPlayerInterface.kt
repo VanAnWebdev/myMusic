@@ -70,6 +70,14 @@ interface MediaPlayerInterface {
 
     fun removeMediaItem(index: Int)
 
+    /** Restore a batch on the player's thread only if its order and the handler snapshot match. */
+    fun restoreMediaItems(
+        expectedOrder: List<String>,
+        insertions: List<Pair<Int, GenericMediaItem>>,
+        commitQueue: () -> Boolean,
+        onResult: (Boolean) -> Unit,
+    ) { onResult(false) }
+
     /**
      * Removes `[fromIndex, toIndex)` of already-played tracks as ONE operation: one timeline
      * notification, one precache pass. Removing the same range one item at a time is what makes a

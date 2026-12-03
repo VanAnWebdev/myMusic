@@ -193,6 +193,18 @@ internal class LocalPlaylistRepositoryImpl(
         return playlist?.tracks ?: emptyList()
     }
 
+    override suspend fun saveQueueAsPlaylist(title: String, tracks: List<Track>): Long =
+        withContext(Dispatchers.IO) {
+            require(title.isNotBlank() && tracks.isNotEmpty())
+            val unique = tracks.distinctBy { it.videoId }
+            unique.forEach { localDataSource.insertSong(it.toSongEntity()) }
+            val ids = unique.map { it.videoId }
+            localDataSource.insertLocalPlaylistWithTracks(
+                LocalPlaylistEntity(title = title.trim(), tracks = ids, thumbnail = unique.first().thumbnails?.lastOrNull()?.url),
+                ids,
+            ).also { check(it != -1L) { "Could not save queue" } }
+        }
+
     override fun insertLocalPlaylist(
         localPlaylist: LocalPlaylistEntity,
         successMessage: String,

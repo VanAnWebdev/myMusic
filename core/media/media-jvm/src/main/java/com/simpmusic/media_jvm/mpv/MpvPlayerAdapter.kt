@@ -701,6 +701,41 @@ class MpvPlayerAdapter(
         }
     }
 
+    override fun restoreMediaItems(
+        expectedOrder: List<String>,
+        insertions: List<Pair<Int, GenericMediaItem>>,
+        commitQueue: () -> Boolean,
+        onResult: (Boolean) -> Unit,
+    ) {
+        coroutineScope.launch {
+            val sorted = insertions.sortedBy { it.first }
+            val validPositions = sorted.withIndex().all { (offset, entry) -> entry.first in 0..(playlist.size + offset) }
+            if (isCrossfading || !validPositions || getCurrentMediaTimeLine().map { it.mediaId } != expectedOrder || !commitQueue()) {
+                onResult(false)
+                return@launch
+            }
+            // Commit and mutation have no suspension between them. No old queue snapshot is
+            // published after waiting for a player command or after a later user edit.
+            for ((at, item) in sorted) {
+                if (internalShuffleModeEnabled) {
+                    playlist.add(item)
+                    shuffleOrder.add(at, playlist.lastIndex)
+                    rebuildShuffleIndices()
+                } else {
+                    playlist.add(at, item)
+                    if (at <= localCurrentMediaItemIndex) localCurrentMediaItemIndex++
+                }
+            }
+            val wasEmpty = expectedOrder.isEmpty()
+            pointAtFirstItemIfUnset()
+            notifyTimelineChanged("TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED")
+            onResult(true)
+            if (wasEmpty) prepare()
+            clearPrecacheExceptCurrentInternal()
+            triggerPrecachingInternal()
+        }
+    }
+
     override fun removeMediaItem(index: Int) {
         coroutineScope.launch {
             // Bounds check MUST run inside the launch, on the same player thread/queue as removeAt.

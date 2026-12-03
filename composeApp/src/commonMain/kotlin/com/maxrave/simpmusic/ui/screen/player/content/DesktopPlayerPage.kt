@@ -69,6 +69,7 @@ import com.maxrave.simpmusic.expect.ui.MediaPlayerView
 import com.maxrave.simpmusic.expect.ui.MediaPlayerViewWithSubtitle
 import com.maxrave.simpmusic.expect.ui.PlatformBackdrop
 import com.maxrave.simpmusic.expect.ui.toImageBitmap
+import com.maxrave.simpmusic.ui.component.QueueTools
 import com.maxrave.simpmusic.ui.component.DraggableItem
 import com.maxrave.simpmusic.ui.component.FullscreenLyricsList
 import com.maxrave.simpmusic.ui.component.LiquidGlassIconButton
@@ -463,51 +464,54 @@ private fun DesktopPlayerQueue(
             }
         }
     }
-    LazyColumn(
-        state = listState,
-        contentPadding = PaddingValues(bottom = 16.dp),
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) {
-                    detectDragGesturesAfterLongPress(
-                        onDrag = { change, dragOffset ->
-                            change.consume()
-                            dragDropState.onDrag(offset = dragOffset)
-                            if (overscrollJob?.isActive == true) return@detectDragGesturesAfterLongPress
-                            dragDropState
-                                .checkForOverScroll()
-                                .takeIf { it != 0f }
-                                ?.let { delta ->
-                                    overscrollJob = coroutineScope.launch { dragDropState.state.animateScrollBy(delta * 1.3f) }
-                                } ?: run { overscrollJob?.cancel() }
-                        },
-                        onDragStart = { dragDropState.onDragStart(it) },
-                        onDragEnd = {
-                            dragDropState.onDragInterrupted(true)
-                            overscrollJob?.cancel()
-                        },
-                        onDragCancel = {
-                            dragDropState.onDragInterrupted()
-                            overscrollJob?.cancel()
-                        },
-                    )
-                },
-    ) {
-        itemsIndexed(
-            state.artworkQueue,
-            key = { index, track -> rowKeys.getOrElse(index) { track.videoId } },
-        ) { index, track ->
-            DraggableItem(dragDropState = dragDropState, index = index, modifier = Modifier) { _ ->
-                SongFullWidthItems(
-                    track = track,
-                    isPlaying = index == state.currentOrderIndex,
-                    modifier = Modifier.fillMaxWidth(),
-                    onClickListener = { videoId ->
-                        if (videoId == track.videoId) actions.onSeekToQueueIndex(index)
+    Column {
+        QueueTools(handler = musicServiceHandler)
+        LazyColumn(
+            state = listState,
+            contentPadding = PaddingValues(bottom = 16.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .pointerInput(Unit) {
+                        detectDragGesturesAfterLongPress(
+                            onDrag = { change, dragOffset ->
+                                change.consume()
+                                dragDropState.onDrag(offset = dragOffset)
+                                if (overscrollJob?.isActive == true) return@detectDragGesturesAfterLongPress
+                                dragDropState
+                                    .checkForOverScroll()
+                                    .takeIf { it != 0f }
+                                    ?.let { delta ->
+                                        overscrollJob = coroutineScope.launch { dragDropState.state.animateScrollBy(delta * 1.3f) }
+                                    } ?: run { overscrollJob?.cancel() }
+                            },
+                            onDragStart = { dragDropState.onDragStart(it) },
+                            onDragEnd = {
+                                dragDropState.onDragInterrupted(true)
+                                overscrollJob?.cancel()
+                            },
+                            onDragCancel = {
+                                dragDropState.onDragInterrupted()
+                                overscrollJob?.cancel()
+                            },
+                        )
                     },
-                    onMoreClickListener = { actions.onQueueItemMore(index, track) },
-                )
+        ) {
+            itemsIndexed(
+                state.artworkQueue,
+                key = { index, track -> rowKeys.getOrElse(index) { track.videoId } },
+            ) { index, track ->
+                DraggableItem(dragDropState = dragDropState, index = index, modifier = Modifier) { _ ->
+                    SongFullWidthItems(
+                        track = track,
+                        isPlaying = index == state.currentOrderIndex,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClickListener = { videoId ->
+                            if (videoId == track.videoId) actions.onSeekToQueueIndex(index)
+                        },
+                        onMoreClickListener = { actions.onQueueItemMore(index, track) },
+                    )
+                }
             }
         }
     }
